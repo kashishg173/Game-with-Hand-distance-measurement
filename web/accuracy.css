@@ -1,0 +1,29 @@
+/* Only what the accuracy page adds to style.css */
+:root { --game: #0a8a6f; --simple: #d9541e; }
+body { overflow-y: auto; grid-template-rows: auto auto auto; align-content: start; row-gap: clamp(1.5rem, 5vh, 3.5rem); }
+header .name { text-decoration: none; }
+[data-screen=measure] [data-for=measure], [data-screen=measure] .camera { display: block; }
+.camera { width: 100%; margin: 0; }
+#step { min-height: 2em; }
+
+[data-screen=measure] .results { display: none; } /* seeing the score could sway the next reading */
+.results { display: grid; gap: 1.2rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; }
+.legend i { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .5em; }
+.legend .simple { border-radius: 0; transform: rotate(45deg) scale(.85); }
+i.game { background: var(--game); }
+i.simple { background: var(--simple); }
+.chart { position: relative; background: var(--paper); border-radius: 4px; padding: 1rem; }
+#chart { display: block; width: 100%; font: 500 15px Barlow, sans-serif; }
+#chart text { fill: var(--ink); }
+#chart .grid { stroke: #12212022; }
+#chart .zero { stroke: var(--ink); stroke-width: 2; }
+#chart .mark { stroke: var(--paper); stroke-width: 2; }
+#chart .mark.game { fill: var(--game); }
+#chart .mark.simple { fill: var(--simple); }
+#chart .hit { fill: transparent; }
+#tip { position: absolute; transform: translate(-50%, calc(-100% - 14px)); padding: .3rem .7rem; border-radius: 3px; background: var(--ink); color: var(--paper); font-size: .9rem; pointer-events: none; white-space: nowrap; }
+table { border-collapse: collapse; width: min(100%, 42rem); font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 700; padding-bottom: .4rem; }
+th, td { text-align: right; padding: .35rem .6rem; border-bottom: 1px solid #12212040; }
+:is(th, td):first-child { text-align: left; padding-left: 0; }

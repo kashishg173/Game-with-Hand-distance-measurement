@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safecracker: accuracy test</title>
+  <meta name="description" content="Measure how accurately a webcam can tell the distance to your hand.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="accuracy.css">
+  <script type="module" src="js/accuracy.js"></script>
+</head>
+<body data-screen="start">
+  <header>
+    <a class="name" href="./">Safecracker</a>
+    <a href="./">Back to the game</a>
+  </header>
+
+  <main>
+    <div class="side">
+      <section data-for="start">
+        <h1>How accurate is it?</h1>
+        <p>Check the game against a real ruler. You need a tape measure or long ruler, and about two minutes per person.</p>
+        <ol>
+          <li><b>Lay the ruler</b> so 0 is at the camera and it points towards you.</li>
+          <li><b>Hold your open palm</b> at each distance shown, facing the camera.</li>
+          <li><b>Press Space</b>. You get 3 seconds to settle before it measures.</li>
+        </ol>
+        <button id="start" data-main>Start a new person</button>
+        <p class="error" id="error" role="alert"></p>
+      </section>
+      <section data-for="loading">
+        <h2>Getting ready</h2>
+        <p>Allow the camera if your browser asks.</p>
+      </section>
+      <section data-for="measure">
+        <p id="progress"></p>
+        <h2 id="step" role="status"></h2>
+        <p id="advice"></p>
+        <div class="meter" id="meter"><i></i></div>
+        <div class="actions">
+          <button id="record" data-main>Measure</button>
+          <button class="text" id="undo">Undo last</button>
+          <button class="text" id="stop">Stop</button>
+        </div>
+      </section>
+    </div>
+    <figure class="camera">
+      <video id="video" playsinline muted></video>
+      <canvas id="skeleton"></canvas>
+      <figcaption id="hand-status">No hand</figcaption>
+    </figure>
+  </main>
+
+  <section class="results" id="results" hidden>
+    <h2 id="headline"></h2>
+    <p id="summary"></p>
+    <div class="legend">
+      <span><i class="game"></i>This game</span>
+      <span><i class="simple"></i>Simple method: knuckle width only</span>
+    </div>
+    <div class="chart">
+      <svg id="chart" viewBox="0 0 900 400" role="img" aria-label="Measuring error at each real distance. The same numbers are in the table below."></svg>
+      <div id="tip" role="tooltip" hidden></div>
+    </div>
+    <table>
+      <caption>Average error, in cm</caption>
+      <thead><tr><th scope="col">Real distance</th><th scope="col">Readings</th><th scope="col">This game</th><th scope="col">Simple method</th></tr></thead>
+      <tbody id="table"></tbody>
+    </table>
+    <div class="actions">
+      <button id="download">Download the readings (CSV)</button>
+      <button class="text" id="erase">Erase all readings</button>
+    </div>
+  </section>
+</body>
+</html>

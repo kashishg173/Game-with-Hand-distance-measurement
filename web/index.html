@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safecracker: a game with hand distance measurement</title>
+  <meta name="description" content="Crack a safe by moving your hand towards and away from your webcam.">
+  <meta name="theme-color" content="#cbd2d0">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4f4c'/><circle cx='16' cy='17' r='10' fill='%23f6f7f4'/><circle cx='16' cy='17' r='5' fill='%23122120'/><path d='M12 2h8l-4 6z' fill='%23ffcf33'/></svg>">
+  <link rel="preload" href="fonts/barlow-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-screen="start">
+  <header>
+    <span class="name">Safecracker</span>
+    <button class="text" id="pause">Pause</button>
+    <button class="text" id="settings">Settings</button>
+    <button class="text" id="mute" aria-pressed="false">Sound on</button>
+  </header>
+
+  <main>
+    <div class="side">
+      <section data-for="start">
+        <h1>Three hidden spots. One hand.</h1>
+        <p>Find three secret distances between your hand and the camera.</p>
+        <ol>
+          <li><b>Move</b> your open hand slowly, closer and farther.</li>
+          <li><b>Stop</b> when you hear a click and the wall turns yellow.</li>
+          <li><b>Make a fist</b> to lock it in. Wrong fists raise the alarm.</li>
+        </ol>
+        <div class="actions">
+          <button id="start" data-main>Turn on camera</button>
+          <button class="text" id="mouse">Play with a mouse</button>
+          <label id="level-choice" hidden>Start at <select id="level-pick"></select></label>
+        </div>
+        <p class="note">Your video stays on this device. <a href="accuracy.html">Test the accuracy</a></p>
+        <p class="error" id="error" role="alert"></p>
+      </section>
+
+      <section data-for="loading">
+        <h2>Getting ready</h2>
+        <p>Allow the camera if your browser asks. The first visit downloads the hand tracker, about 11 MB.</p>
+        <button class="text" id="cancel" data-main>Cancel</button>
+      </section>
+
+      <section data-for="calibrate">
+        <h2>Hold up an open palm</h2>
+        <p>Keep it still, 40 cm from the camera. That is slightly less than your elbow to your fingertips.</p>
+        <div class="meter" id="calibration" role="progressbar" aria-label="Calibration" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <button class="text" id="calibrate-back" data-main>Back to menu</button>
+      </section>
+
+      <section data-for="play">
+        <h2 id="hint" role="status"></h2>
+        <p id="detail"></p>
+        <dl>
+          <div><dt>Safe</dt><dd id="playing-level"></dd></div>
+          <div><dt>Found</dt><dd id="found"></dd></div>
+          <div><dt>Time</dt><dd id="time">0:00</dd></div>
+          <div class="wide" id="alarm-row"><dt>Alarm</dt><dd><div class="meter" id="alarm" role="progressbar" aria-label="Alarm" aria-valuemin="0" aria-valuemax="100"><i></i></div></dd></div>
+        </dl>
+      </section>
+
+      <section data-for="paused">
+        <h2>Paused</h2>
+        <p id="paused-text"></p>
+        <div class="stack">
+          <button id="resume" data-main>Resume</button>
+          <button class="text" id="restart">Restart this safe</button>
+          <button class="text" id="recalibrate">Recalibrate</button>
+          <button class="text" id="switch"></button>
+          <button class="text" id="quit">Quit to menu</button>
+        </div>
+        <p class="note">Esc or P also pauses and resumes.</p>
+      </section>
+
+      <section data-for="settings">
+        <h2>Settings</h2>
+        <label class="row">Volume <input type="range" id="volume" min="0" max="100" step="5"></label>
+        <label class="row"><input type="checkbox" id="calm"> Calm visuals: no flashing or shaking</label>
+        <label class="row"><input type="checkbox" id="practice"> Practice: no alarm, and times are not saved. Starts with the next safe.</label>
+        <div class="actions">
+          <button class="text" id="fullscreen">Full screen</button>
+          <button class="text" id="erase">Erase progress</button>
+        </div>
+        <button id="settings-back" data-main>Done</button>
+      </section>
+
+      <section data-for="result">
+        <h2 id="result-title"></h2>
+        <p id="result-text"></p>
+        <div class="actions">
+          <button id="next" data-main></button>
+          <button class="text" id="share">Copy result</button>
+          <button class="text" id="menu">Main menu</button>
+        </div>
+      </section>
+
+      <figure class="camera">
+        <video id="video" playsinline muted></video>
+        <canvas id="skeleton"></canvas>
+        <figcaption id="hand-status">No hand</figcaption>
+      </figure>
+    </div>
+
+    <div class="stage">
+      <div class="safe" id="safe">
+        <div class="inside">
+          <div class="card">
+            <span>Safe <b id="level">1</b></span>
+            <strong id="card-time"></strong>
+            <span id="card-miss"></span>
+          </div>
+        </div>
+        <div class="door">
+          <svg class="front" viewBox="0 0 400 400" aria-hidden="true">
+            <defs>
+              <linearGradient id="enamel" x1="0" y1="0" x2=".7" y2="1">
+                <stop offset="0" stop-color="#2c6a66"/><stop offset="1" stop-color="#1a4744"/>
+              </linearGradient>
+              <radialGradient id="knob" cx=".38" cy=".3" r=".8">
+                <stop offset="0" stop-color="#3a4b4a"/><stop offset="1" stop-color="#0e1a19"/>
+              </radialGradient>
+              <filter id="soft" x="-20%" y="-20%" width="140%" height="150%">
+                <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#04100f" flood-opacity=".5"/>
+              </filter>
+            </defs>
+            <rect width="400" height="400" rx="10" fill="url(#enamel)"/>
+            <rect x="15" y="15" width="370" height="370" rx="5" fill="none" stroke="#0f302e" stroke-width="2"/>
+            <rect x="16.5" y="17" width="370" height="370" rx="5" fill="none" stroke="#6da39e" stroke-opacity=".35"/>
+            <g id="lamps" class="lamps"></g>
+            <g filter="url(#soft)"><circle cx="200" cy="214" r="146" fill="#f6f7f4"/></g>
+            <g id="dial">
+              <g id="marks"></g>
+              <g filter="url(#soft)"><circle cx="200" cy="214" r="70" fill="url(#knob)"/></g>
+              <circle cx="200" cy="214" r="66" fill="none" stroke="#5d6f6d" stroke-width="7" stroke-dasharray="2.2 3.33"/>
+              <circle cx="200" cy="214" r="54" fill="url(#knob)"/>
+              <path d="M200 166v30" stroke="#f6f7f4" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <path class="pointer" d="M186 52h28l-14 27z"/>
+          </svg>
+          <div class="back"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="ruler" id="ruler" aria-hidden="true">
+      <div id="ticks"></div>
+      <div id="pins"></div>
+      <div class="marker" id="marker"><output id="reading"></output></div>
+    </div>
+    <div class="ends"><span>Far from the camera</span><span>Close to the camera</span></div>
+  </footer>
+</body>
+</html>
