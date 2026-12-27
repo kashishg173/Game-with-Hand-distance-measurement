@@ -2,6 +2,8 @@
 
 A browser game controlled by the distance between your hand and an ordinary webcam. Find three hidden distances to open each safe.
 
+**[Play it in your browser](https://kashishg173.github.io/Game-with-Hand-distance-measurement/)**
+
 ![Safecracker during play, with the hand on a hidden spot](docs/playing.png)
 
 ## How to play
